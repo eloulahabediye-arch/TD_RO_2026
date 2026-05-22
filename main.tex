@@ -1,0 +1,257 @@
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{amsmath, amssymb}
+\usepackage{setspace}
+\usepackage{fancyvrb}
+\usepackage{array}
+
+\setstretch{1.2}
+
+% ================= TITLE =================
+\title{Rapport de Projet\\Recherche Opérationnelle et Optimisation}
+\author{}
+\date{18 mai 2026}
+
+\begin{document}
+
+\maketitle
+
+% ================= AUTHORS =================
+\begin{center}
+\textbf{C29951 Aghlahem Habediy}\\
+\textbf{C29761 Neziha Merzoug}
+\end{center}
+
+\newpage
+\tableofcontents
+\newpage
+
+% =========================================================
+% ===================== SIMPLEXE ===========================
+% =========================================================
+
+\section{Méthode du Simplexe}
+
+\subsection{Partie Théorique}
+
+La programmation linéaire est une méthode utilisée pour optimiser une fonction objectif sous contraintes linéaires.
+
+La méthode du simplexe est un algorithme itératif qui permet de trouver la solution optimale en explorant les sommets du polytope des solutions admissibles.
+
+\subsection{Étapes de la méthode du simplexe}
+
+\begin{itemize}
+    \item Mise en forme standard du problème
+    \item Construction du tableau initial
+    \item Choix de la variable entrante
+    \item Choix de la variable sortante
+    \item Pivotage
+    \item Répétition jusqu’à l’optimalité
+\end{itemize}
+
+\subsection{Condition d’arrêt}
+
+On s’arrête lorsque tous les coefficients de la ligne de la fonction objectif sont positifs ou nuls.
+
+\subsection{Exemple}
+
+\[
+\text{Max } z = 3x + 4y
+\]
+
+Sous contraintes :
+
+\[
+x + 2y \le 8
+\]
+\[
+3x + y \le 9
+\]
+\[
+x, y \ge 0
+\]
+
+\subsection{Transformation en forme standard}
+
+\[
+x + 2y + s_1 = 8
+\]
+\[
+3x + y + s_2 = 9
+\]
+
+\subsection{Tableau initial}
+
+\begin{center}
+\begin{tabular}{c|cccc|c}
+Base & x & y & s1 & s2 & RHS \\
+\hline
+s1 & 1 & 2 & 1 & 0 & 8 \\
+s2 & 3 & 1 & 0 & 1 & 9 \\
+z  & -3 & -4 & 0 & 0 & 0 \\
+\end{tabular}
+\end{center}
+
+\subsection{Solution finale}
+
+\[
+x = 2,\quad y = 3,\quad z = 18
+\]
+
+\newpage
+
+% =========================================================
+% ============ OPTIMISATION ÉNERGÉTIQUE ===================
+% =========================================================
+
+\section{Industrie et planification \\ Optimisation énergétique}
+
+\subsection{Introduction}
+
+L’optimisation énergétique est un problème important dans les systèmes modernes de production et distribution d’énergie.
+
+L’objectif est de réduire les coûts tout en satisfaisant la demande.
+
+\subsection{Description du problème}
+
+On considère :
+\begin{itemize}
+    \item une demande énergétique variable sur 24 heures,
+    \item une source renouvelable intermittente,
+    \item une source classique du réseau.
+\end{itemize}
+
+\subsection{Variables de décision}
+
+Pour chaque heure $t$ :
+\begin{itemize}
+    \item $G_t$ : énergie du réseau,
+    \item $R_t$ : énergie renouvelable utilisée.
+\end{itemize}
+
+\subsection{Fonction objectif}
+
+\[
+\min \sum_t c_t G_t
+\]
+
+\subsection{Contraintes}
+
+\[
+G_t + R_t \ge D_t
+\]
+
+\[
+R_t \le R_t^{max}
+\]
+
+\[
+G_t \ge 0,\quad R_t \ge 0
+\]
+
+\subsection{Implémentation Python}
+
+\begin{Verbatim}
+from pyomo.environ import *
+
+model = ConcreteModel()
+
+T = [1,2,3]
+
+demand = {1:50, 2:60, 3:55}
+renewable = {1:20, 2:40, 3:35}
+cost = {1:10, 2:12, 3:11}
+
+model.G = Var(T, within=NonNegativeReals)
+model.R = Var(T, within=NonNegativeReals)
+
+model.obj = Objective(
+    expr=sum(cost[t]*model.G[t] for t in T),
+    sense=minimize
+)
+\end{Verbatim}
+
+\subsection{Conclusion}
+
+Ce modèle permet une meilleure gestion de l’énergie et une réduction des coûts.
+
+\newpage
+
+% =========================================================
+% =============== TRANSPORT POISSONS =======================
+% =========================================================
+
+\section{(RIM) Problèmes réels \\ Transport de poissons}
+
+\subsection{Introduction}
+
+Le transport du poisson entre Nouadhibou et Nouakchott est un problème logistique critique.
+
+Les produits sont périssables et nécessitent une optimisation du transport.
+
+\subsection{Problématique}
+
+\begin{itemize}
+    \item Minimiser le coût de transport
+    \item Respecter la capacité des véhicules
+    \item Respecter les contraintes de temps
+    \item Éviter la perte de qualité du poisson
+\end{itemize}
+
+Ce problème est un :
+
+\textbf{Vehicle Routing Problem with Time Windows (VRPTW)}
+
+\subsection{Variables de décision}
+
+\[
+x_{ij} =
+\begin{cases}
+1 & \text{si trajet } i \rightarrow j \\
+0 & \text{sinon}
+\end{cases}
+\]
+
+\subsection{Fonction objectif}
+
+\[
+\min \sum_i \sum_j c_{ij} x_{ij}
+\]
+
+\subsection{Contraintes principales}
+
+\[
+\sum_j x_{ij} = 1
+\]
+
+\[
+\sum q_i \le Q
+\]
+
+\[
+a_i \le t_i \le b_i
+\]
+
+\subsection{Implémentation OR-Tools}
+
+\begin{Verbatim}
+from ortools.constraint_solver import pywrapcp
+
+def create_data_model():
+    data = {}
+    data['distance_matrix'] = [[0, 250],[250, 0]]
+    data['demands'] = [0, 100]
+    data['vehicle_capacities'] = [200]
+    data['num_vehicles'] = 1
+    data['depot'] = 0
+    return data
+\end{Verbatim}
+
+\subsection{Conclusion}
+
+Le problème peut être résolu efficacement avec OR-Tools.
+
+\end{document}
